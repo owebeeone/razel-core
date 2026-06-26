@@ -1,0 +1,8 @@
+[package]
+name = "razel-core"
+version = "0.1.0"
+edition = "2021"
+description = "razelv4 generic vocabulary types (build-agnostic). SKELETON."
+
+[dependencies]
+# none — this is the spine root; everything depends DOWN onto it.
