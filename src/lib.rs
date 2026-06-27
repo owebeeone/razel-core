@@ -10,14 +10,29 @@ use std::sync::Arc;
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
 pub struct Digest([u8; 32]);
 impl Digest {
-    /// Content digest, codec-independent. SKELETON: a deterministic FNV-style fold (real impl: blake3).
+    /// Content digest, codec-independent. SKELETON (real impl: blake3) but with REAL avalanche: FNV-1a
+    /// accumulation over all bytes + the length, then a splitmix64 expansion to 32 bytes. A single-byte
+    /// change diffuses across the whole digest — the earlier per-byte fold collided on trivial diffs,
+    /// which for a content-addressed store is a correctness bug, not just weak hashing.
     pub fn of(bytes: &[u8]) -> Digest {
-        let mut out = [0u8; 32];
+        const PRIME: u64 = 0x0000_0100_0000_01b3;
         let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-        for (i, b) in bytes.iter().enumerate() {
+        for b in bytes {
             h ^= *b as u64;
-            h = h.wrapping_mul(0x0000_0100_0000_01b3);
-            out[i % 32] ^= (h >> ((i % 8) * 8)) as u8;
+            h = h.wrapping_mul(PRIME);
+        }
+        h ^= bytes.len() as u64; // length-sensitivity: "" must not alias "\0"
+        h = h.wrapping_mul(PRIME);
+        let mut out = [0u8; 32];
+        let mut x = h;
+        for chunk in out.chunks_mut(8) {
+            // splitmix64 — full-avalanche expansion of the accumulated state.
+            x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = x;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            z ^= z >> 31;
+            chunk.copy_from_slice(&z.to_le_bytes());
         }
         Digest(out)
     }
