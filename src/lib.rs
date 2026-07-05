@@ -130,6 +130,11 @@ pub enum Error {
     NotFound { what: String, detail: String },
     /// A declared input is absent at a READ boundary.
     InputMissing { what: String, detail: String },
+    /// Engine-owned non-termination guard (REQ-ENGINE-004): a restart loop exceeded the structural
+    /// progress bound (MAX_RESTARTS passes for one node-evaluation). NOT a restart-missing variant —
+    /// restart missingness lives ONLY in `Demand::Missing` / `ComputeResult::Missing` (REQ-ENGINE-007);
+    /// this is a *termination* error. Mirrors `Cycle`'s engine-owned shape (carries the offending keys).
+    RestartLimit { key: NodeKey, missing: Vec<NodeKey>, passes: u32 },
 }
 
 // ──────────────────── Generic observation (the engine's progress is build-agnostic) ────────────────────
