@@ -6,6 +6,9 @@
 use std::any::Any;
 use std::sync::Arc;
 
+/// The CORE row's reference mock (ContractManifest: Mock path) + its red-first seams.
+pub mod mock;
+
 // ───────────────────────── Identity (F4) ─────────────────────────
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
 pub struct Digest([u8; 32]);
@@ -97,7 +100,16 @@ pub struct ValuePolicy {
     pub process_local: bool,
 }
 impl ValuePolicy {
-    pub fn unshareable(&self) -> bool { !self.shareable }
+    /// Derived, never stored (REQ-CORE-006). MUTANT `mutant_policy_unshareable_not_inverse` (core-row
+    /// red-first evidence): returns `shareable` itself — the impossible `shareable && unshareable` state
+    /// the derived form exists to forbid. `unshareable_is_inverse_of_shareable` must go RED. Never enable
+    /// in a real build.
+    pub fn unshareable(&self) -> bool {
+        #[cfg(feature = "mutant_policy_unshareable_not_inverse")]
+        return self.shareable;
+        #[cfg(not(feature = "mutant_policy_unshareable_not_inverse"))]
+        return !self.shareable;
+    }
 }
 
 /// A reference concrete value so impls/tests can build `NodeValue`s.

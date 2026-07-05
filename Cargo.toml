@@ -7,3 +7,9 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 # none — this is the spine root; everything depends DOWN onto it.
+
+[features]
+# Red-first mutants for the CORE row (ContractManifest: Canonical Mutant Registry). Each flips ONE law so
+# the core conformance suite (razel-ids/tests/core_conformance.rs) must go RED. Never enable in a real build.
+mutant_absorbing_unknown_api = []          # mock absorb seam grows an Error -> NodeValue laundering path
+mutant_policy_unshareable_not_inverse = [] # ValuePolicy::unshareable() stops being !shareable
