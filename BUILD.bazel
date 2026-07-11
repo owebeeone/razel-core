@@ -1,0 +1,11 @@
+# razel-core/BUILD.bazel — razel building its OWN spine crate (self-host wave). The graph spine root:
+# NO deps (everything depends DOWN onto it). Multi-file: lib.rs + the reference-mock module (`pub mod mock`).
+load("//rules/rust:rust.bzl", "rust_library")
+
+rust_library(
+    name = "razel_core",
+    srcs = [
+        "src/lib.rs",  # crate root (listed first)
+        "src/mock.rs",
+    ],
+)
