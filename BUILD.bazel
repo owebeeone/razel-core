@@ -8,4 +8,5 @@ rust_library(
         "src/lib.rs",  # crate root (listed first)
         "src/mock.rs",
     ],
+    visibility = ["//visibility:public"],  # C7: consumed cross-package (os-api, wire-api, comms, cli)
 )
